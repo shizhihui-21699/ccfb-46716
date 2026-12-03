@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有机物系统命名工具 · 中国化学会命名原则</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="30" height="30">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M16 4 L26 10 V22 L16 28 L6 22 V10 Z"/>
+          <path d="M16 4 V16 M16 16 L26 10 M16 16 L6 10 M16 16 V28"/>
+        </g>
+        <circle cx="16" cy="16" r="3.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>有机物系统命名工具</h1>
+      <p>结构式绘制 · CCS 系统命名 · E/Z 与 R/S 判定 · 名称反查绘图</p>
+    </div>
+  </div>
+  <div class="top-controls">
+    <label class="opt">取代基排列
+      <select id="orderMode">
+        <option value="alpha" selected>英文字母序（CCS-2017）</option>
+        <option value="sequence">次序规则（传统）</option>
+        <option value="pinyin">汉语拼音字母序</option>
+      </select>
+    </label>
+    <label class="opt">位次写法
+      <select id="locantStyle">
+        <option value="2017" selected>CCS-2017（丁-2-烯）</option>
+        <option value="1980">教材式（2-丁烯）</option>
+      </select>
+    </label>
+    <button id="btnRulesTop" class="btn btn-ghost" type="button">命名规则</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左侧工具条 -->
+  <aside class="sidebar" id="sidebar">
+    <section class="tool-group">
+      <h2>绘图工具</h2>
+      <div class="tool-grid" id="toolGrid">
+        <button class="tool active" data-tool="select" title="选择 / 移动（V）">
+          <svg viewBox="0 0 24 24"><path d="M5 3 L19 12 L12 13 L9 20 Z" fill="currentColor"/></svg>
+          <span>选择</span>
+        </button>
+        <button class="tool" data-tool="bond" data-bond="1" title="单键（1）">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span>单键</span>
+        </button>
+        <button class="tool" data-tool="bond" data-bond="2" title="双键（2）">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="9.5" x2="20" y2="9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="14.5" x2="20" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>双键</span>
+        </button>
+        <button class="tool" data-tool="bond" data-bond="3" title="三键（3）">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="8" x2="20" y2="8" stroke="currentColor" stroke-width="1.8"/><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.8"/><line x1="4" y1="16" x2="20" y2="16" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>三键</span>
+        </button>
+        <button class="tool" data-tool="bond" data-bond="wedge" title="实楔键（宽端朝向观察者）">
+          <svg viewBox="0 0 24 24"><path d="M4 12 L20 6 L20 18 Z" fill="currentColor"/></svg>
+          <span>楔键</span>
+        </button>
+        <button class="tool" data-tool="bond" data-bond="hash" title="虚楔键（宽端远离观察者）">
+          <svg viewBox="0 0 24 24">
+            <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="6" y1="11" x2="6" y2="13"/><line x1="9" y1="10" x2="9" y2="14"/>
+              <line x1="12" y1="9" x2="12" y2="15"/><line x1="15" y1="8" x2="15" y2="16"/>
+              <line x1="18" y1="7" x2="18" y2="17"/>
+            </g></svg>
+          <span>虚楔</span>
+        </button>
+        <button class="tool" data-tool="atom" title="放置元素原子（A）">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">X</text></svg>
+          <span>原子</span>
+        </button>
+        <button class="tool" data-tool="erase" title="删除（E / Delete）">
+          <svg viewBox="0 0 24 24"><path d="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>删除</span>
+        </button>
+      </div>
+      <div class="element-palette" id="elementPalette" title="选择要放置的元素（原子工具）">
+        <button class="el" data-el="C" style="--el-color:#334155">C</button>
+        <button class="el active" data-el="O" style="--el-color:#dc2626">O</button>
+        <button class="el" data-el="N" style="--el-color:#2563eb">N</button>
+        <button class="el" data-el="S" style="--el-color:#ca8a04">S</button>
+        <button class="el" data-el="F" style="--el-color:#16a34a">F</button>
+        <button class="el" data-el="Cl" style="--el-color:#15803d">Cl</button>
+        <button class="el" data-el="Br" style="--el-color:#b45309">Br</button>
+        <button class="el" data-el="I" style="--el-color:#7c3aed">I</button>
+        <button class="el" data-el="H" style="--el-color:#64748b">H</button>
+      </div>
+      <p class="hint-text">碳骨架中 <b>C</b> 为顶点与端点（不显示）；杂原子请用「原子」工具放置或用基团模板。</p>
+    </section>
+
+    <section class="tool-group">
+      <h2>基团模板</h2>
+      <div class="template-grid" id="templateGrid">
+        <button class="tpl" data-tpl="oh">–OH 羟基</button>
+        <button class="tpl" data-tpl="cooh">–COOH 羧基</button>
+        <button class="tpl" data-tpl="cho">–CHO 醛基</button>
+        <button class="tpl" data-tpl="co">=O 羰基</button>
+        <button class="tpl" data-tpl="nh2">–NH₂ 氨基</button>
+        <button class="tpl" data-tpl="no2">–NO₂ 硝基</button>
+        <button class="tpl" data-tpl="cn">–C≡N 氰基</button>
+        <button class="tpl" data-tpl="sh">–SH 巯基</button>
+      </div>
+      <p class="hint-text">点击模板后，再点击画布上的一个原子，即可把基团连接到该原子。</p>
+    </section>
+
+    <section class="tool-group">
+      <h2>示例分子</h2>
+      <select id="exampleSelect" class="select-block">
+        <option value="">— 选择示例 —</option>
+      </select>
+      <div class="edit-actions">
+        <button id="btnUndo" class="btn btn-small" type="button" title="Ctrl+Z">撤销</button>
+        <button id="btnRedo" class="btn btn-small" type="button" title="Ctrl+Y">重做</button>
+        <button id="btnLayout" class="btn btn-small" type="button">自动布局</button>
+        <button id="btnClear" class="btn btn-small btn-danger" type="button">清空</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 画布 -->
+  <section class="canvas-card" id="canvasCard">
+    <div class="canvas-toolbar">
+      <div class="canvas-status" id="canvasStatus">就绪</div>
+      <div class="canvas-actions">
+        <button id="btnName" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h14v16l-7-4-7 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          命名 / 分析结构
+        </button>
+      </div>
+    </div>
+    <div class="svg-wrap" id="svgWrap">
+      <svg id="canvas" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="分子结构绘制画布">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1.4" class="grid-dot"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="1000" height="720" fill="url(#grid)"/>
+        <g id="bondLayer"></g>
+        <g id="atomLayer"></g>
+        <g id="markLayer"></g>
+        <g id="previewLayer"></g>
+      </svg>
+      <div class="canvas-tip" id="canvasTip">在画布上拖动绘制键；点击空白处放置碳原子。选中工具后可拖动原子。</div>
+    </div>
+    <div class="canvas-footer">
+      <span id="docStats">0 原子 · 0 键</span>
+      <span class="kbd-hint">快捷键：V 选择 · 1/2/3 键级 · W 楔 · H 虚楔 · A 原子 · E 删除 · Ctrl+Z 撤销</span>
+    </div>
+  </section>
+
+  <!-- 右侧结果面板 -->
+  <aside class="result-panel" id="resultPanel">
+    <nav class="tabs">
+      <button class="tab active" data-tab="result" type="button">命名结果</button>
+      <button class="tab" data-tab="parse" type="button">名称反查</button>
+      <button class="tab" data-tab="rules" type="button">命名规则</button>
+    </nav>
+
+    <section class="tab-pane active" id="tab-result">
+      <div id="resultEmpty" class="empty-state">
+        <div class="empty-icon">⚗️</div>
+        <p>在左侧绘制分子结构，点击「命名 / 分析结构」，<br>这里将给出系统名称、命名推理与立体构型判定。</p>
+      </div>
+      <div id="resultBody" hidden>
+        <div class="name-card">
+          <div class="name-main" id="nameMain">—</div>
+          <div class="name-alt" id="nameAlt1"></div>
+          <div class="name-alt en" id="nameEn"></div>
+          <div class="name-meta">
+            <span class="chip" id="chipFormula"></span>
+            <span class="chip" id="chipMode"></span>
+          </div>
+        </div>
+        <div id="resultSections"></div>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-parse">
+      <div class="parse-box">
+        <label for="nameInput" class="field-label">输入中文系统名称</label>
+        <textarea id="nameInput" rows="3" placeholder="例如：(2E)-丁-2-烯、3-乙基-2-甲基戊烷、乙酸乙酯、(2R)-丁-2-醇、4-硝基苯酚"></textarea>
+        <div class="parse-chips" id="parseChips"></div>
+        <button id="btnParse" class="btn btn-primary block" type="button">解析名称并画回结构</button>
+        <div id="parseError" class="error-box" hidden></div>
+        <p class="hint-text">支持 CCS-2017 写法（丁-2-烯）与教材写法（2-丁烯）、N-取代、酯/酰胺/腈/醛/酸、环与苯母体及常见取代基俗名。</p>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-rules">
+      <div id="rulesBody" class="rules-body"><p class="hint-text">规则加载中…</p></div>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/api.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
