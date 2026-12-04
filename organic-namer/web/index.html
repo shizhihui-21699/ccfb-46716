@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>有机化合物系统命名工具</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>有机化合物系统命名工具</h1>
+  <p class="sub">中国化学会《有机化合物命名原则 2017》· 结构⇄名称双向</p>
+</header>
+
+<main>
+  <section class="toolbar" id="toolbar">
+    <div class="group">
+      <span class="label">骨架</span>
+      <button data-tool="select" class="active">选择</button>
+      <button data-tool="chain">碳链</button>
+      <button data-tool="ring3">环丙烷</button>
+      <button data-tool="ring6">环己烷</button>
+      <button data-tool="benzene">苯环</button>
+    </div>
+    <div class="group">
+      <span class="label">键</span>
+      <button data-bond="1" class="active">单键</button>
+      <button data-bond="2">双键</button>
+      <button data-bond="3">三键</button>
+      <button data-bond="wedge">实楔 ▲</button>
+      <button data-bond="dash">虚楔 ⋯</button>
+    </div>
+    <div class="group">
+      <span class="label">杂原子</span>
+      <button data-atom="O">O</button>
+      <button data-atom="N">N</button>
+      <button data-atom="F">F</button>
+      <button data-atom="Cl">Cl</button>
+      <button data-atom="Br">Br</button>
+      <button data-atom="I">I</button>
+      <button data-atom="S">S</button>
+    </div>
+    <div class="group">
+      <button id="undo">撤销</button>
+      <button id="clear">清空</button>
+      <button id="sample">示例</button>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="canvas-wrap">
+      <svg id="canvas" viewBox="0 0 900 560" role="img" aria-label="分子结构画板"></svg>
+      <p class="hint">碳链：单击依次添加碳；环模板：单击放置；选择态拖动原子；点击两原子间连线可改键级/楔形。</p>
+    </div>
+
+    <aside class="panel">
+      <div class="block">
+        <h2>结构 → 名称</h2>
+        <button id="nameBtn" class="primary">系统命名</button>
+        <div id="nameResult" class="result"></div>
+        <ol id="steps" class="steps"></ol>
+      </div>
+      <div class="block">
+        <h2>名称 → 结构</h2>
+        <input id="nameInput" type="text" placeholder="如：2-甲基丁烷 / 2-methylbutane">
+        <button id="parseBtn">绘制结构</button>
+        <p id="parseMsg" class="parse-msg"></p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
